@@ -1,0 +1,430 @@
+@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap");
+
+:root {
+    --background: #0a0a0a;
+    --surface: #151515;
+    --field: #222222;
+    --primary: #e3000b;
+    --text: #ffffff;
+    --text-muted: #b0b0b0;
+    --border: #333333;
+    --danger: #ff6b75;
+    color-scheme: dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: Barlow, Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+h1, h2, h3, .stat-card p { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; }
+
+header {
+    padding: 36px 8% 30px;
+    background: var(--primary);
+    color: var(--background);
+}
+
+header h1 { font-size: 48px; line-height: 1; }
+header p { font-weight: 600; }
+
+main { width: 84%; max-width: 960px; margin: 36px auto; }
+section { margin-bottom: 44px; }
+section h2 { font-size: 28px; margin-bottom: 16px; }
+
+.statistics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--surface);
+    border-radius: 16px;
+}
+
+.stat-card { padding: 22px 26px; }
+.stat-card + .stat-card { border-left: 1px solid var(--border); }
+.stat-card h3 { font: 400 15px Barlow, Arial, sans-serif; color: var(--text-muted); }
+.stat-card p { font-size: 44px; font-weight: 700; color: var(--primary); }
+
+form, #history-list, .chart-box {
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 26px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.form-group label { font-size: 14px; color: var(--text-muted); }
+
+input, select, textarea {
+    width: 100%;
+    font: inherit;
+    color: var(--text);
+    background: var(--field);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 11px 12px;
+}
+
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); }
+textarea { min-height: 100px; resize: vertical; }
+
+#exercise-section { margin-top: 26px; }
+#exercise-section h3 { font-size: 22px; margin-bottom: 12px; }
+#exercise-list { display: flex; flex-direction: column; gap: 14px; }
+
+.exercise-item {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.exercise-item .form-group { margin-bottom: 0; }
+
+button {
+    font: 600 16px Barlow, Arial, sans-serif;
+    background: var(--primary);
+    color: var(--background);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 11px 20px;
+    cursor: pointer;
+}
+
+button:hover { filter: brightness(1.12); }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.remove-exercise {
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding: 4px 8px;
+    background: none;
+    border-color: transparent;
+    color: var(--danger);
+}
+
+#add-exercise, .cancel-edit {
+    background: none;
+    color: var(--text);
+    border: 1px dashed var(--text-muted);
+}
+
+#add-exercise { margin: 14px 0 22px; }
+#workout-form button[type="submit"] { width: 100%; padding: 14px; }
+.cancel-edit { width: 100%; margin-top: 10px; }
+
+#history-list { color: var(--text-muted); }
+.workout-card { padding: 4px 0 4px 18px; border-left: 4px solid var(--primary); }
+.workout-card + .workout-card { margin-top: 28px; }
+.workout-card h3 { font-size: 24px; color: var(--text); margin-bottom: 8px; }
+.workout-card ul { list-style: none; }
+.workout-card li { padding: 7px 0; color: var(--text); border-bottom: 1px solid var(--border); }
+.workout-card p { margin-top: 10px; }
+.history-actions { display: flex; gap: 10px; margin-top: 12px; }
+.delete-workout { background: none; color: var(--danger); border-color: var(--danger); }
+
+.chart-box select { max-width: 320px; margin-bottom: 14px; }
+.chart-box svg { display: block; width: 100%; height: auto; }
+.chart-box text { fill: var(--text-muted); font-size: 13px; }
+.chart-summary { color: var(--text-muted); margin-top: 10px; }
+
+@media (max-width: 768px) {
+    main { width: 92%; }
+    .exercise-item { grid-template-columns: 1fr 1fr 1fr; }
+    .exercise-item .form-group:first-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 480px) {
+    header { padding: 28px 4% 24px; }
+    .statistics { grid-template-columns: 1fr; }
+    .stat-card + .stat-card { border-left: 0; border-top: 1px solid var(--border); }
+    form, #history-list, .chart-box { padding: 18px; }
+}
+
+/* Janela de mensagens */
+.message-dialog {
+    margin: auto;
+    width: min(90vw, 380px);
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    text-align: center;
+}
+.message-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+.message-dialog form { padding: 28px 24px; background: none; border: 0; }
+.message-dialog p { font-size: 18px; margin-bottom: 22px; }
+.dialog-actions { display: flex; justify-content: center; gap: 10px; }
+.dialog-actions button { min-width: 110px; }
+.dialog-cancel { background: none; color: var(--text); border-color: var(--border); }
+
+/* =================================
+   IDENTIDADE RUNNER
+================================= */
+header {
+    background: #000;
+    color: var(--text);
+    border-bottom: 5px solid var(--primary);
+}
+header h1 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--text);
+    font-size: 56px;
+    font-style: italic;
+    text-transform: uppercase;
+}
+/* Marca: três faixas de velocidade */
+header h1::before {
+    content: "";
+    width: 46px;
+    height: 38px;
+    background: repeating-linear-gradient(var(--primary) 0 8px, transparent 8px 15px);
+    transform: skewX(-20deg);
+}
+header p { color: var(--text-muted); }
+section h2 { font-style: italic; border-left: 6px solid var(--primary); padding-left: 12px; }
+.stat-card p { color: var(--text); }
+.stat-card { border-top: 3px solid var(--primary); }
+button { color: #fff; }
+.edit-workout { background: #fff; border-color: #fff; color: #000; }
+.chart-box polyline { stroke-width: 4; }
+.chart-box circle { fill: #fff; stroke: var(--primary); stroke-width: 3; }
+
+/* Logo oficial no cabeçalho */
+header h1::before { display: none; }
+header h1 img { display: block; width: min(280px, 70vw); height: auto; }
+
+/* Cartas dos grupos musculares */
+.muscle-picker { display: flex; align-items: center; gap: 8px; }
+.muscle-track {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 4px;
+}
+.muscle-card {
+    flex: 0 0 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 8px;
+    scroll-snap-align: center;
+    background: var(--field);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+}
+.muscle-card svg { height: 140px; margin-bottom: 8px; }
+.muscle-card strong { font-size: 18px; }
+.muscle-card small { color: var(--text-muted); font-weight: 400; }
+.muscle-card[aria-pressed="true"] { border-color: var(--primary); background: #000; }
+.picker-arrow { flex: none; padding: 10px 14px; font-size: 24px; }
+
+/* Calendário */
+.calendar { max-width: 380px; padding: 16px; background: #000; border-radius: 14px; }
+.calendar-selected { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+.calendar-selected::first-letter { text-transform: uppercase; }
+.calendar button { background: var(--field); border-color: transparent; padding: 7px 14px; }
+.calendar button:disabled { opacity: 0.25; cursor: default; }
+.calendar-shortcuts { display: flex; gap: 8px; margin-bottom: 14px; }
+.calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.calendar-header strong { text-transform: capitalize; }
+.calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.calendar-grid small { color: var(--text-muted); }
+.calendar .day { position: relative; aspect-ratio: 1; padding: 0; }
+.calendar .day.today { border-color: #fff; }
+.calendar .day[aria-pressed="true"] { background: var(--primary); }
+.calendar .day.trained::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+/* Calendário centralizado, junto com o título do campo */
+.calendar { width: 100%; margin: 0 auto; }
+label[for="workout-date"] { text-align: center; }
+.calendar-selected { text-align: center; }
+.calendar-shortcuts { justify-content: center; }
+
+/* Fotos nas cartas */
+.muscle-card img { width: 100%; height: 140px; object-fit: contain; background: #000; border-radius: 8px; margin-bottom: 8px; }
+
+/* =================================
+   VISUAL MODERNO
+   (apague este bloco para voltar ao anterior)
+================================= */
+body {
+    background: radial-gradient(circle at 50% -100px, rgba(227, 0, 11, 0.22), transparent 520px) var(--background);
+}
+header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 8%;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--primary);
+}
+header h1 img { width: min(180px, 45vw); }
+
+section h2 { border: 0; padding: 0; font-size: 30px; }
+section h2::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 4px;
+    background: var(--primary);
+}
+
+.statistics { background: none; gap: 14px; }
+.stat-card, .stat-card + .stat-card, form, #history-list, .chart-box {
+    background: linear-gradient(160deg, #1c1c1c, #111);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.stat-card { transition: transform 0.2s, border-color 0.2s; }
+.stat-card:hover { border-color: var(--primary); }
+
+input, select, textarea { border-radius: 12px; border-color: rgba(255, 255, 255, 0.08); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(227, 0, 11, 0.3); }
+
+button { border-radius: 999px; transition: transform 0.15s, filter 0.15s, box-shadow 0.15s; }
+button:not(:disabled):active { transform: scale(0.96); }
+#workout-form button[type="submit"] { box-shadow: 0 8px 24px rgba(227, 0, 11, 0.4); }
+
+.muscle-card { border-radius: 18px; }
+.muscle-card:hover { transform: translateY(-4px); }
+.muscle-card[aria-pressed="true"] { box-shadow: 0 0 22px rgba(227, 0, 11, 0.55); }
+.calendar .day { border-radius: 50%; }
+.exercise-item { background: rgba(255, 255, 255, 0.03); border-radius: 16px; }
+
+.workout-card, .workout-card + .workout-card {
+    margin: 0 0 14px;
+    padding: 18px;
+    background: #0d0d0d;
+    border-radius: 14px;
+}
+
+/* No celular o cabeçalho rola junto, para sobrar espaço */
+@media (max-width: 480px) {
+    header { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+
+/* =================================
+   CARROSSEL 3D
+================================= */
+.muscle-track { padding: 24px 12px; gap: 16px; }
+.muscle-card, .muscle-card:hover {
+    transform: none;
+    background: linear-gradient(160deg, #2a2a2a, #0b0b0b);
+    transition: translate 0.3s, scale 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+.muscle-card img, .muscle-card svg { transition: scale 0.35s; }
+.muscle-card[aria-pressed="true"] {
+    border-color: var(--primary);
+    scale: 1.05;
+}
+
+@media (hover: hover) {
+    .muscle-card:hover {
+        translate: 0 -10px;
+        scale: 1.07;
+        border-color: var(--primary);
+        box-shadow: 0 18px 30px rgba(227, 0, 11, 0.45);
+    }
+    .muscle-card:hover img, .muscle-card:hover svg { scale: 1.08; }
+}
+
+/* Giro 3D durante a rolagem (nos navegadores que suportam) */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .muscle-card {
+            animation: card-3d linear both;
+            animation-timeline: view(inline);
+        }
+        @keyframes card-3d {
+            0%   { transform: perspective(700px) rotateY(-45deg) scale(0.85); opacity: 0.5; }
+            50%  { transform: perspective(700px) rotateY(0) scale(1); opacity: 1; }
+            100% { transform: perspective(700px) rotateY(45deg) scale(0.85); opacity: 0.5; }
+        }
+    }
+}
+
+/* =================================
+   BARRAS DE ROLAGEM
+================================= */
+/* Chrome, Edge e Safari */
+::-webkit-scrollbar { width: 10px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+::-webkit-scrollbar-button { display: none; }
+
+.muscle-track::-webkit-scrollbar-track { background: #1f1f1f; border-radius: 999px; margin: 0 60px; }
+.muscle-track::-webkit-scrollbar-thumb { background: var(--primary); }
+
+/* Firefox */
+@supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+    .muscle-track { scrollbar-color: var(--primary) #1f1f1f; }
+}
+
+/* Rastro do mouse */
+.mouse-trail {
+    position: fixed;
+    z-index: 100;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+    pointer-events: none;
+}
+
+/* =================================
+   AJUSTES PARA CELULAR
+================================= */
+@media (max-width: 480px) {
+    /* Resumo em três colunas, para ocupar menos altura */
+    .statistics { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card { padding: 12px 8px; text-align: center; }
+    .stat-card + .stat-card { border: 1px solid rgba(255, 255, 255, 0.08); }
+    .stat-card h3 { font-size: 12px; line-height: 1.3; }
+    .stat-card p { font-size: clamp(16px, 5vw, 24px); overflow-wrap: anywhere; }
+
+    /* No toque, o carrossel é arrastado: sem setas, a carta ganha espaço */
+    .picker-arrow { display: none; }
+
+    /* Dias do calendário maiores */
+    form { padding: 14px; }
+    .calendar { padding: 8px; }
+    .calendar-grid { gap: 2px; }
+}

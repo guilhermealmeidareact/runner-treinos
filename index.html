@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Runner | Controle de Treinos</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="img/favicon.png">
+</head>
+
+<body>
+
+    <!-- CABEÇALHO -->
+    <header>
+        <h1><img src="img/runner-logo.png" alt="Runner"></h1>
+        <p>Cada treino conta na sua evolução</p>
+    </header>
+
+
+    <main>
+
+        <!-- PAINEL DE ESTATÍSTICAS -->
+        <section id="dashboard">
+
+            <h2>Resumo do ano</h2>
+
+            <div class="statistics">
+
+                <article class="stat-card">
+                    <h3>Total de treinos</h3>
+                    <p id="total-workouts">0</p>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Treinos no mês</h3>
+                    <p id="monthly-workouts">0</p>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Grupo mais treinado</h3>
+                    <p id="top-muscle">-</p>
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- FORMULÁRIO DE REGISTRO -->
+        <section id="workout-registration">
+
+            <h2>Registrar treino</h2>
+
+            <form id="workout-form">
+
+                <!-- DATA DO TREINO -->
+                <div class="form-group">
+
+                    <label for="workout-date">
+                        Data do treino
+                    </label>
+
+                    <input type="date" id="workout-date" required>
+
+                </div>
+
+
+                <!-- GRUPO MUSCULAR -->
+                <div class="form-group">
+
+                    <label for="muscle-group">
+                        Grupo muscular
+                    </label>
+
+                    <select id="muscle-group" required>
+
+                        <option value="">Selecione um grupo</option>
+
+                        <option value="Peito">Peito</option>
+                        <option value="Costas">Costas</option>
+                        <option value="Ombros">Ombros</option>
+                        <option value="Bíceps">Bíceps</option>
+                        <option value="Tríceps">Tríceps</option>
+                        <option value="Quadríceps">Quadríceps</option>
+                        <option value="Posterior">Posterior</option>
+                        <option value="Glúteos">Glúteos</option>
+                        <option value="Panturrilha">Panturrilha</option>
+                        <option value="Abdômen">Abdômen</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- EXERCÍCIOS -->
+                <div id="exercise-section">
+
+                    <h3>Exercícios realizados</h3>
+
+                    <!-- LISTA DINÂMICA DE EXERCÍCIOS -->
+                    <div id="exercise-list">
+
+                        <!-- JavaScript adicionará os exercícios aqui -->
+
+                    </div>
+
+                    <!-- ADICIONAR EXERCÍCIO -->
+                    <button type="button" id="add-exercise">
+                        + Adicionar exercício
+                    </button>
+
+                </div>
+
+
+                <!-- OBSERVAÇÕES -->
+                <div class="form-group">
+
+                    <label for="workout-notes">
+                        Observações
+                    </label>
+
+                    <textarea id="workout-notes" placeholder="Como foi seu treino?"></textarea>
+
+                </div>
+
+
+                <!-- SALVAR TREINO -->
+                <button type="submit">
+                    Salvar treino
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- HISTÓRICO DE TREINOS -->
+        <section id="workout-history">
+
+            <h2>Histórico de treinos</h2>
+
+            <div id="history-list">
+
+                <p>Nenhum treino registrado ainda.</p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- CONEXÃO COM JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
