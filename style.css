@@ -428,3 +428,42 @@ button:not(:disabled):active { transform: scale(0.96); }
     .calendar { padding: 8px; }
     .calendar-grid { gap: 2px; }
 }
+
+/* =================================
+   MENU DAS PÁGINAS
+================================= */
+.app-nav { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
+.app-nav a {
+    padding: 10px 22px;
+    border-radius: 999px;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+.app-nav a:hover { color: var(--text); }
+.app-nav a[aria-current="page"] { background: var(--primary); color: #fff; }
+
+/* No celular o menu fica fixo embaixo, ao alcance do polegar */
+@media (max-width: 480px) {
+    .app-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        margin: 0;
+        padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+        background: #000;
+        border-top: 1px solid var(--primary);
+    }
+    .app-nav a { flex: 1; text-align: center; padding: 10px 4px; }
+    body { padding-bottom: 80px; }
+}
+
+/* Sugestão de treino */
+.suggestion-result { margin-top: 16px; }
+.suggestion-result ul { list-style: none; margin: 10px 0; }
+.suggestion-result li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.suggestion-result p { margin-bottom: 10px; color: var(--text-muted); }
+.suggestion-form button { width: 100%; }
+@media (max-width: 480px) { .app-nav a { font-size: 13px; } }

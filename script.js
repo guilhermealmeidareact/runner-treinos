@@ -275,7 +275,8 @@ function startEdit(id) {
     submitButton.textContent = "Salvar alterações";
     cancelEditButton.hidden = false;
 
-    workoutForm.scrollIntoView({ behavior: "smooth" });
+    showPage("registrar");
+    history.replaceState(null, "", "#registrar");
 
 }
 
@@ -913,3 +914,235 @@ if (window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
     });
 
 }
+
+
+// =================================
+// SUGESTÃO DE TREINO
+// =================================
+
+// Para mudar a intensidade, altere estes números
+const intensityLevels = {
+    leve: { exercises: 3, sets: 2, minReps: 12, maxReps: 15, rest: "60 s", percent: 0.55 },
+    moderado: { exercises: 4, sets: 3, minReps: 10, maxReps: 12, rest: "75 s", percent: 0.62 },
+    intenso: { exercises: 5, sets: 4, minReps: 8, maxReps: 10, rest: "90 s", percent: 0.70 }
+};
+
+const suggestionSection = document.createElement("section");
+suggestionSection.innerHTML = `
+    <h2>Sugestão de treino</h2>
+    <form class="suggestion-form">
+        <div class="form-group"><label for="s-group">Grupo muscular</label>
+            <select id="s-group"></select></div>
+        <div class="form-group"><label for="s-level">Intensidade</label>
+            <select id="s-level">
+                <option value="leve">Leve (iniciante)</option>
+                <option value="moderado">Moderado</option>
+                <option value="intenso">Intenso</option>
+            </select></div>
+        <div class="form-group"><label for="s-weight">Seu peso (kg)</label>
+            <input type="number" id="s-weight" min="30" max="300" step="0.1" required></div>
+        <div class="form-group"><label for="s-height">Sua altura (cm)</label>
+            <input type="number" id="s-height" min="120" max="230" required></div>
+        <button type="submit">Sugerir treino</button>
+    </form>
+    <div class="chart-box suggestion-result" hidden></div>
+`;
+document.querySelector("main").appendChild(suggestionSection);
+
+const suggestionForm = suggestionSection.querySelector("form");
+const suggestionResult = suggestionSection.querySelector(".suggestion-result");
+const suggestionGroup = suggestionSection.querySelector("#s-group");
+Object.keys(exercisesByGroup).forEach(group => suggestionGroup.add(new Option(group, group)));
+
+let suggestion = null;
+
+// Faixas de IMC para adultos
+function describeBmi(bmi) {
+    if (bmi < 18.5) return ["abaixo do peso", "Priorize a técnica e aumente a carga aos poucos."];
+    if (bmi < 25) return ["peso normal", "Aumente a carga quando completar todas as repetições com boa técnica."];
+    if (bmi < 30) return ["sobrepeso", "Comece com cargas confortáveis e respeite o descanso."];
+    return ["obesidade", "Prefira movimentos estáveis e com pouco impacto, com acompanhamento."];
+}
+
+// Carga sugerida a partir dos treinos dos últimos 60 dias (null = sem base)
+function suggestLoad(name, level) {
+    const limit = new Date();
+    limit.setDate(limit.getDate() - 60);
+    const since = toDateValue(limit);
+
+    let bestMax = 0;
+    let heaviest = 0;
+
+    workouts.filter(w => w.date >= since).forEach(w => w.exercises
+        .filter(e => exerciseKey(e.name) === exerciseKey(name) && e.weight > 0)
+        .forEach(function (e) {
+            // Fórmula de Epley: estima a carga máxima para 1 repetição
+            const estimate = e.weight * (1 + Math.min(e.reps, 12) / 30);
+            bestMax = Math.max(bestMax, estimate);
+            heaviest = Math.max(heaviest, e.weight);
+        }));
+
+    if (!bestMax) return null;
+
+    // Nunca passa da maior carga já usada e arredonda para baixo (0,5 kg)
+    const load = Math.min(bestMax * level.percent, heaviest);
+    return Math.floor(load * 2) / 2;
+}
+
+// Cargas iniciais para quem ainda não tem histórico: [kg no formulário, orientação]
+// Valores propositalmente baixos. Peça ao professor da academia para revisar.
+const startLoads = {
+    "Supino reto": [4, "halteres de 4 kg em cada mão"],
+    "Supino inclinado": [4, "halteres de 4 kg em cada mão"],
+    "Crucifixo": [2, "halteres de 2 kg em cada mão"],
+    "Desenvolvimento": [3, "halteres de 3 kg em cada mão"],
+    "Elevação lateral": [1, "halteres de 1 kg em cada mão"],
+    "Elevação frontal": [1, "halteres de 1 kg em cada mão"],
+    "Crucifixo inverso": [1, "halteres de 1 kg em cada mão"],
+    "Rosca alternada": [3, "halteres de 3 kg em cada mão"],
+    "Rosca martelo": [3, "halteres de 3 kg em cada mão"],
+    "Tríceps francês": [3, "um halter de 3 kg"],
+    "Rosca direta": ["", "barra leve, sem anilhas"],
+    "Agachamento": [0, "só o peso do corpo"],
+    "Flexão de braço": [0, "peso do corpo, com os joelhos no chão se precisar"],
+    "Abdominal supra": [0, "peso do corpo"],
+    "Abdominal infra": [0, "peso do corpo"],
+    "Prancha": [0, "peso do corpo"],
+    "Panturrilha em pé": [0, "peso do corpo"],
+    "Stiff": ["", "bastão, para aprender o movimento com o professor"],
+    "Levantamento terra": ["", "bastão, para aprender o movimento com o professor"],
+    "Remada curvada": ["", "bastão, para aprender o movimento com o professor"]
+};
+
+// Aparelhos e exercícios fora da lista
+const defaultStart = ["", "a menor carga do aparelho"];
+
+suggestionForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    const group = suggestionGroup.value;
+    const levelName = suggestionSection.querySelector("#s-level").value;
+    // Aluno sem histórico no grupo recebe um aviso nos níveis mais fortes
+    const isNew = !exercisesByGroup[group].some(n => suggestLoad(n, intensityLevels.leve) !== null
+        || workouts.some(w => w.exercises.some(e => exerciseKey(e.name) === exerciseKey(n))));
+    const level = intensityLevels[levelName];
+    const weight = Number(suggestionSection.querySelector("#s-weight").value);
+    const height = Number(suggestionSection.querySelector("#s-height").value) / 100;
+    const bmi = weight / (height * height);
+    const [category, tip] = describeBmi(bmi);
+    const names = exercisesByGroup[group].slice(0, level.exercises);
+
+    suggestion = { group, level, names };
+
+    const items = names.map(function (name) {
+        const reps = name === "Prancha" ? "20 a 30 s" : `${level.minReps} a ${level.maxReps} repetições`;
+        const suggested = suggestLoad(name, level);
+        const load = suggested === null
+            ? `para começar: ${(startLoads[name] || defaultStart)[1]}`
+            : `carga sugerida: ${String(suggested).replace(".", ",")} kg`;
+        return `<li><strong>${name}</strong><br>${level.sets} séries de ${reps} · ${load}</li>`;
+    }).join("");
+
+    suggestionResult.innerHTML = `
+        <h3>${group}</h3>
+        ${isNew && levelName !== "leve" ? "<p><strong>Primeiro treino deste grupo? Recomendamos começar no Leve. A carga inicial continua baixa.</strong></p>" : ""}
+        <p>Aquecimento: 5 minutos de cardio leve e uma série fácil do primeiro exercício.</p>
+        <ul>${items}</ul>
+        <p>Descanso entre séries: ${level.rest}. No fim de cada série, devem sobrar 2 ou 3 repetições. Sobrou muito mais? Aumente um pouco. Perdeu a técnica ou sentiu dor? Pare e reduza.</p>
+        <p>IMC ${bmi.toFixed(1).replace(".", ",")} (${category}). ${tip}</p>
+        <p><small>O IMC não mede força nem massa muscular. Em caso de dor, lesão ou problema de saúde, consulte um profissional.</small></p>
+        <button type="button">Usar este treino</button>
+    `;
+    suggestionResult.hidden = false;
+});
+
+// Atualiza a sugestão sempre que um campo muda (com peso e altura válidos)
+function refreshSuggestion() {
+    if (suggestionForm.checkValidity()) {
+        suggestionForm.requestSubmit();
+    } else {
+        suggestionResult.hidden = true;
+    }
+}
+
+suggestionForm.addEventListener("input", refreshSuggestion);
+
+// Recalcula ao voltar para a página, pois o histórico pode ter mudado
+window.addEventListener("hashchange", function () {
+    if (location.hash === "#sugestao") refreshSuggestion();
+});
+
+// Leva a sugestão para o formulário de registro
+suggestionResult.addEventListener("click", function (event) {
+    if (event.target.tagName !== "BUTTON") return;
+
+    resetForm();
+    muscleGroup.value = suggestion.group;
+    exerciseList.innerHTML = "";
+
+    suggestion.names.forEach(function (name) {
+        addExercise({
+            name,
+            sets: suggestion.level.sets,
+            reps: name === "Prancha" ? 1 : suggestion.level.minReps,
+            weight: suggestLoad(name, suggestion.level) ?? (startLoads[name] || defaultStart)[0]
+        });
+    });
+
+    updateExerciseSuggestions();
+    location.hash = "registrar";
+});
+
+
+// =================================
+// PÁGINAS DO APP
+// =================================
+
+// Cada página mostra apenas as suas seções
+const pages = {
+    registrar: { title: "Registrar", sections: [document.getElementById("workout-registration")] },
+    sugestao: { title: "Sugestão", sections: [suggestionSection] },
+    desempenho: { title: "Desempenho", sections: [document.getElementById("dashboard"), chartSection] },
+    historico: { title: "Histórico", sections: [document.getElementById("workout-history")] }
+};
+
+// Cria o menu logo abaixo do cabeçalho
+const nav = document.createElement("nav");
+nav.classList.add("app-nav");
+
+Object.entries(pages).forEach(function ([key, page]) {
+    const link = document.createElement("a");
+    link.href = `#${key}`;
+    link.textContent = page.title;
+    nav.appendChild(link);
+});
+
+document.querySelector("header").after(nav);
+
+function showPage(name) {
+
+    // Endereço desconhecido ou vazio abre a página de registro
+    const current = pages[name] ? name : "registrar";
+
+    Object.entries(pages).forEach(function ([key, page]) {
+        page.sections.forEach(section => section.hidden = key !== current);
+    });
+
+    nav.querySelectorAll("a").forEach(function (link) {
+        if (link.hash === `#${current}`) {
+            link.setAttribute("aria-current", "page");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+
+    // As cartas só podem ser posicionadas com a página visível
+    if (current === "registrar") syncCards();
+
+    window.scrollTo(0, 0);
+
+}
+
+// O endereço muda (#historico, por exemplo) e a página acompanha
+window.addEventListener("hashchange", () => showPage(location.hash.slice(1)));
+showPage(location.hash.slice(1));
