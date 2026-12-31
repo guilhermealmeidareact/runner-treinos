@@ -1095,6 +1095,126 @@ suggestionResult.addEventListener("click", function (event) {
 
 
 // =================================
+// AULAS COLETIVAS (grade fictícia)
+// =================================
+
+// Cada modalidade: professor, sala, vagas, duração (min) e cor
+const classTypes = {
+    "Bike": ["Marina", "Studio Bike", 20, 45, "#e3000b"],
+    "Fit Dance": ["Carlos", "Studio Runner", 25, 45, "#ff3df2"],
+    "Pilates": ["Ana", "Studio Runner", 12, 50, "#ffb000"],
+    "Kickboxing": ["Bruno", "Studio Luta", 16, 60, "#ffffff"]
+};
+
+// Grade semanal: [dias (0 = domingo), horário, modalidade]
+const classGrid = [
+    [[1, 3], "07:00", "Bike"], [[2, 4], "07:00", "Pilates"], [[5], "07:00", "Kickboxing"],
+    [[6], "09:00", "Fit Dance"], [[6], "10:00", "Pilates"],
+    [[1, 3], "12:00", "Pilates"],
+    [[1, 5], "18:00", "Fit Dance"], [[2, 4], "18:00", "Bike"], [[3], "18:00", "Pilates"],
+    [[1, 3], "19:00", "Kickboxing"], [[2, 4], "19:00", "Fit Dance"], [[5], "19:00", "Bike"]
+];
+
+const periods = {
+    "Todos": () => true,
+    "Manhã": time => time < "12:00",
+    "Tarde": time => time >= "12:00" && time < "18:00",
+    "Noite": time => time >= "18:00"
+};
+
+let classPeriod = "Todos";
+let weekOffset = 0;
+
+const classesSection = document.createElement("section");
+classesSection.innerHTML = `
+    <h2>Aulas coletivas</h2>
+    <p class="classes-note">Grade, professores e vagas fictícios, apenas para demonstração.</p>
+    <div class="schedule"></div>
+`;
+document.querySelector("main").appendChild(classesSection);
+const schedule = classesSection.querySelector(".schedule");
+
+function endTime(start, minutes) {
+    const [h, m] = start.split(":").map(Number);
+    const total = h * 60 + m + minutes;
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function classCard(date, time, name) {
+    const [teacher, room, capacity, duration, color] = classTypes[name];
+    // Número de inscritos inventado, mas sempre igual para a mesma aula
+    const booked = (date.getDate() * 3 + Number(time.slice(0, 2))) % (capacity + 1);
+    const started = new Date(`${toDateValue(date)}T${time}`) < new Date();
+
+    return `
+        <div class="class-card" style="border-left-color: ${color}">
+            <div class="class-top"><span>${time} - ${endTime(time, duration)}</span>
+                <span class="spots">${booked}/${capacity}</span></div>
+            <strong>${name}</strong>
+            <span>${teacher}</span>
+            <span>${room}</span>
+            ${started ? '<span class="lock" role="img" aria-label="Aula encerrada para reserva">🔒</span>' : ""}
+        </div>`;
+}
+
+function renderSchedule() {
+    const sunday = new Date();
+    sunday.setHours(12, 0, 0, 0);
+    sunday.setDate(sunday.getDate() - sunday.getDay() + weekOffset * 7);
+
+    const week = [...Array(7)].map((_, i) => {
+        const date = new Date(sunday);
+        date.setDate(sunday.getDate() + i);
+        return date;
+    });
+
+    const visible = classGrid.filter(c => periods[classPeriod](c[1]));
+    const times = [...new Set(visible.map(c => c[1]))].sort();
+    const short = d => d.toLocaleDateString("pt-BR", { day: "numeric", month: "short" });
+    const todayClass = d => toDateValue(d) === getToday() ? "is-today" : "";
+
+    schedule.innerHTML = `
+        <div class="schedule-toolbar">
+            <div>${Object.keys(periods).map(p =>
+                `<button type="button" data-period="${p}" aria-pressed="${p === classPeriod}">${p}</button>`).join("")}</div>
+            <div>
+                <button type="button" data-week="-1" aria-label="Semana anterior">‹</button>
+                <strong>${short(week[0])} - ${short(week[6])} ${week[6].getFullYear()}</strong>
+                <button type="button" data-week="1" aria-label="Próxima semana">›</button>
+                <button type="button" data-week="0">Hoje</button>
+            </div>
+        </div>
+        <div class="schedule-scroll">
+            <table>
+                <thead><tr><th>🕒</th>${week.map(d => `<th class="${todayClass(d)}">
+                    ${d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")} ${d.getDate()}</th>`).join("")}</tr></thead>
+                <tbody>${times.map(time => `<tr><th>${time}</th>${week.map((d, day) =>
+                    `<td class="${todayClass(d)}">${visible
+                        .filter(c => c[1] === time && c[0].includes(day))
+                        .map(c => classCard(d, time, c[2])).join("")}</td>`).join("")}</tr>`).join("")}
+                </tbody>
+            </table>
+        </div>`;
+}
+
+schedule.addEventListener("click", function (event) {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.period) {
+        classPeriod = button.dataset.period;
+    } else {
+        const step = Number(button.dataset.week);
+        weekOffset = step === 0 ? 0 : weekOffset + step;
+    }
+
+    renderSchedule();
+});
+
+renderSchedule();
+
+
+// =================================
 // PÁGINAS DO APP
 // =================================
 
@@ -1103,7 +1223,8 @@ const pages = {
     registrar: { title: "Registrar", sections: [document.getElementById("workout-registration")] },
     sugestao: { title: "Sugestão", sections: [suggestionSection] },
     desempenho: { title: "Desempenho", sections: [document.getElementById("dashboard"), chartSection] },
-    historico: { title: "Histórico", sections: [document.getElementById("workout-history")] }
+    historico: { title: "Histórico", sections: [document.getElementById("workout-history")] },
+    aulas: { title: "Aulas", sections: [classesSection] }
 };
 
 // Cria o menu logo abaixo do cabeçalho
